@@ -5,6 +5,8 @@ versions follow [Semantic Versioning](https://semver.org/); below v1, minor vers
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-11
+
 ### Added
 - `chrome.Logo.Colors`: an app can shade its logo in its own colours instead of the theme's gradient, so sibling
   apps tell apart at a glance. `style.Ramp` spreads colours evenly over n letters, blending between them.
