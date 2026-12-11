@@ -1,0 +1,88 @@
+package widget
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/charmbracelet/x/ansi"
+	"github.com/muesli/termenv"
+
+	"github.com/arthurdaquinosilva/tuikit/frametest"
+	"github.com/arthurdaquinosilva/tuikit/style"
+)
+
+func TestCardFillsItsBox(t *testing.T) {
+	for _, theme := range style.Names() {
+		frametest.WithTheme(t, theme, termenv.TrueColor)
+		for _, sz := range [][2]int{{8, 3}, {20, 5}, {40, 12}, {120, 30}} {
+			w, h := sz[0], sz[1]
+			body := []string{strings.Repeat("x", 300), "short", "", "a\x1b[31mcolour\x1b[0m"}
+			c := Card("A rather long card title", "info on the right", body, w, h, true)
+			lines := strings.Split(c, "\n")
+			if len(lines) != h {
+				t.Fatalf("%s %dx%d: %d lines", theme, w, h, len(lines))
+			}
+			for i, l := range lines {
+				if ansi.StringWidth(l) != w {
+					t.Fatalf("%s %dx%d: line %d is %d wide: %q", theme, w, h, i, ansi.StringWidth(l), ansi.Strip(l))
+				}
+			}
+		}
+	}
+	if Card("t", "", nil, 5, 5, false) != "" || Card("t", "", nil, 20, 2, false) != "" {
+		t.Fatal("a card too small to draw should be empty")
+	}
+}
+
+func TestBars(t *testing.T) {
+	for _, theme := range []string{"dark", "mono"} {
+		frametest.WithTheme(t, theme, termenv.TrueColor)
+		for w := 1; w < 40; w += 3 {
+			for _, f := range []float64{-1, 0, 0.26, 0.5, 1, 7} {
+				if got := ansi.StringWidth(Bar(f, w, style.C.Green)); got != w {
+					t.Fatalf("%s: Bar(%v, %d) is %d wide", theme, f, w, got)
+				}
+			}
+			segs := []Segment{{0.333, style.C.Blue}, {0.333, style.C.Purple}, {0.5, style.C.Yellow}}
+			if got := ansi.StringWidth(StackedBar(segs, w)); got != w {
+				t.Fatalf("%s: StackedBar overflows to 1+: %d wide, want %d", theme, got, w)
+			}
+		}
+	}
+	// Largest remainder: three equal thirds of 10 cells give 3, 3 and 4,
+	// never 3, 3, 3 with a gap.
+	frametest.WithTheme(t, "mono", termenv.ANSI)
+	bar := ansi.Strip(StackedBar([]Segment{{1.0 / 3, style.C.Blue}, {1.0 / 3, style.C.Purple}, {1.0 / 3, style.C.Yellow}}, 10))
+	if strings.Contains(bar, "·") {
+		t.Fatalf("thirds should fill the bar: %q", bar)
+	}
+}
+
+func TestGraphAndRing(t *testing.T) {
+	r := NewRing(5)
+	if r.Latest() != 0 || len(r.Last(3)) != 0 {
+		t.Fatal("empty ring")
+	}
+	for i := 1; i <= 7; i++ {
+		r.Push(float64(i))
+	}
+	if got := r.Last(10); len(got) != 5 || got[0] != 3 || got[4] != 7 || r.Latest() != 7 || r.Len() != 5 {
+		t.Fatalf("ring: %v latest %v", got, r.Latest())
+	}
+	norm, peak := Normalize(r.Last(5), 10)
+	if peak != 10 || norm[4] != 0.7 {
+		t.Fatalf("Normalize: %v %v", norm, peak)
+	}
+	lines := Graph(norm, 12, 4, Heat)
+	if len(lines) != 4 {
+		t.Fatalf("%d rows", len(lines))
+	}
+	for _, l := range lines {
+		if ansi.StringWidth(l) != 12 {
+			t.Fatalf("graph row %d wide", ansi.StringWidth(l))
+		}
+	}
+	if Block(-3) != ' ' || Block(99) != '█' || Block(4) != '▄' {
+		t.Fatal("Block levels")
+	}
+}

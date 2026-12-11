@@ -1,0 +1,99 @@
+package chrome
+
+import (
+	"fmt"
+	"strings"
+	"testing"
+
+	"github.com/charmbracelet/x/ansi"
+	"github.com/muesli/termenv"
+
+	"github.com/arthurdaquinosilva/tuikit/frametest"
+	"github.com/arthurdaquinosilva/tuikit/layout"
+	"github.com/arthurdaquinosilva/tuikit/style"
+	"github.com/arthurdaquinosilva/tuikit/widget"
+)
+
+var testLogo = Logo{Rows: [2][]string{{"█▀█", "█ █"}, {"█▀▀", "█▄█"}}}
+
+func header(active int) Header {
+	return Header{
+		Logo:   testLogo,
+		Tabs:   []Tab{{"Overview", "Over"}, {"Processes", "Proc"}, {"System", "Sys"}, {"Learn", ""}, {"Network", "Net"}},
+		Active: active,
+		Status: []string{"a-very-long-hostname.example", "up 3d 7h", "● live 1s"},
+	}
+}
+
+func TestScreenFillsTheTerminal(t *testing.T) {
+	for _, theme := range style.Names() {
+		frametest.WithTheme(t, theme, termenv.TrueColor)
+		for _, sz := range frametest.Sizes {
+			w, h := sz[0], sz[1]
+			bw, bh := BodySize(w, h)
+			body := widget.Card("Card", "info", []string{strings.Repeat("y", 500)}, bw, bh, false)
+			for _, active := range []int{-1, 0, 4} {
+				s := Screen{Header: header(active), Body: body, Footer: Footer([]string{Hint("q", "quit")}, "status", w)}
+				frametest.Check(t, fmt.Sprintf("%s/%dx%d/tab%d", theme, w, h, active), s.Render(w, h), w, h)
+			}
+		}
+	}
+	small := Screen{Header: header(0)}.Render(50, 10)
+	if !strings.Contains(small, "too small") {
+		t.Fatal("expected a request for a bigger terminal")
+	}
+}
+
+func TestTabsAreClickableAtEveryWidth(t *testing.T) {
+	h := header(0)
+	for w := MinWidth; w <= 220; w += 5 {
+		spans := h.Layout(w)
+		for i, sp := range spans {
+			if got, ok := h.TabAt(sp.X, w); !ok || got != i {
+				t.Errorf("w=%d: click on %q gives %d", w, sp.Label, got)
+			}
+		}
+		last := spans[len(spans)-1]
+		if end := last.X + layout.Width(last.Label); end > w {
+			t.Errorf("w=%d: tabs end at %d", w, end)
+		}
+		row := strings.Split(ansi.Strip(h.Render(w)), "\n")[1]
+		for _, sp := range spans {
+			if got := string([]rune(row)[sp.X : sp.X+len([]rune(sp.Label))]); got != sp.Label {
+				t.Errorf("w=%d: %q drawn at %d, found %q", w, sp.Label, sp.X, got)
+			}
+		}
+	}
+	if _, ok := h.TabAt(0, 120); ok {
+		t.Error("the logo is not a tab")
+	}
+}
+
+func TestHeaderDropsStatusFromTheFront(t *testing.T) {
+	top := strings.Split(ansi.Strip(header(0).Render(50)), "\n")[0]
+	if strings.Contains(top, "hostname") || !strings.Contains(top, "live") {
+		t.Fatalf("narrow header should keep the last status item only: %q", top)
+	}
+	wide := strings.Split(ansi.Strip(header(0).Render(200)), "\n")[0]
+	if !strings.Contains(wide, "hostname") {
+		t.Fatalf("wide header should show everything: %q", wide)
+	}
+}
+
+func TestFooterKeepsQuit(t *testing.T) {
+	hints := []string{Hint("↑↓", "select"), Hint("enter", "details"), Hint("/", "filter"), Hint("t", "tree"), Hint("q", "quit")}
+	f := ansi.Strip(Footer(hints, "a status message", 50))
+	if !strings.Contains(f, "quit") || ansi.StringWidth(f) != 50 {
+		t.Fatalf("%q (%d wide)", f, ansi.StringWidth(f))
+	}
+	if q := ansi.Strip(Question("Delete?", 80)); !strings.Contains(q, "Delete?") || !strings.Contains(q, "confirm") {
+		t.Fatalf("%q", q)
+	}
+}
+
+func TestHelp(t *testing.T) {
+	groups := []Group{{"General", []Binding{{"q", "quit"}, {"?", "help"}}}, {"Table", []Binding{{"↑↓", "move"}}}}
+	for _, w := range []int{60, 140} {
+		frametest.Check(t, fmt.Sprintf("help@%d", w), Help("v1", groups, []string{"note"}, w, 20), w, 20)
+	}
+}
