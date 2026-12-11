@@ -62,6 +62,9 @@ htop-like grid into padded cards is what these rules preserve.
   scale. Normalise rates to the window's peak (`widget.Normalize`) with a sensible floor, and show the peak.
 - **Numbers are short and aligned**: IEC units (`format.Bytes`: `14.4 GiB`), right-aligned in columns, two or three
   significant digits. Show names, not paths, in tables; full detail belongs in a detail view.
+- **Lists are tables** (`widget.Table`): muted column titles, the sorted one in the accent colour with ▼ or ▲, the
+  selection as a full-width highlighted row. Give each column a priority so narrow terminals drop the least useful
+  first, and let one column (a name or command) take the width left over.
 
 ## Layout and size
 

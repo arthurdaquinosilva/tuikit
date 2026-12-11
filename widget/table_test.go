@@ -1,0 +1,108 @@
+package widget
+
+import (
+	"fmt"
+	"strings"
+	"testing"
+
+	"github.com/charmbracelet/x/ansi"
+	"github.com/muesli/termenv"
+
+	"github.com/arthurdaquinosilva/tuikit/frametest"
+	"github.com/arthurdaquinosilva/tuikit/style"
+)
+
+func TestFitColumns(t *testing.T) {
+	cols := []Column{
+		{ID: 1, Title: "PID", Width: 7, Right: true},
+		{ID: 2, Title: "USER", Width: 10, Prio: 3},
+		{ID: 3, Title: "BAR", Width: 10, Prio: 7},
+		{ID: 4, Title: "CPU", Width: 6, Right: true},
+		{ID: 5, Title: "COMMAND", Width: 24, Flex: true},
+	}
+	ids := func(cs []Column) (s string) {
+		for _, c := range cs {
+			s += fmt.Sprintf("%d:%d ", c.ID, c.Width)
+		}
+		return s
+	}
+	for _, tc := range []struct {
+		w    int
+		want string
+	}{
+		{100, "1:7 2:10 3:10 4:6 5:59 "}, // 7+10+10+6 + 4 gaps of 2 = 41
+		{60, "1:7 2:10 4:6 5:31 "},       // the bar drops first
+		{50, "1:7 4:6 5:33 "},            // then the user
+		{30, "1:7 4:6 5:13 "},            // nothing left to drop: the flex column shrinks
+		{10, "1:7 4:6 5:8 "},             // but not below 8
+	} {
+		if got := ids(FitColumns(cols, tc.w)); got != tc.want {
+			t.Errorf("w=%d: %s, want %s", tc.w, got, tc.want)
+		}
+	}
+	if cols[4].Width != 24 {
+		t.Error("FitColumns changed its argument")
+	}
+}
+
+func TestCursor(t *testing.T) {
+	var c Cursor
+	c.Move(15, 40, 10)
+	if c.Pos != 15 || c.Offset != 6 {
+		t.Errorf("down: %+v", c)
+	}
+	c.Move(-100, 40, 10)
+	if c.Pos != 0 || c.Offset != 0 {
+		t.Errorf("up past the top: %+v", c)
+	}
+	c = Cursor{Pos: 30, Offset: 25}
+	c.Scroll(12, 10) // the list shrank under the cursor
+	if c.Pos != 11 || c.Offset != 2 {
+		t.Errorf("shrunk: %+v", c)
+	}
+}
+
+func TestTableFillsItsCard(t *testing.T) {
+	cols := []Column{
+		{ID: 0, Title: "NAME", Width: 10, Flex: true},
+		{ID: 1, Title: "CPU", Width: 5, Right: true, Active: true},
+		{ID: 2, Title: "", Width: 8, Prio: 2},
+	}
+	for _, theme := range style.Names() {
+		frametest.WithTheme(t, theme, termenv.TrueColor)
+		for _, n := range []int{0, 3, 50} {
+			for _, sz := range [][2]int{{20, 6}, {50, 10}, {120, 30}} {
+				w, h := sz[0], sz[1]
+				tb := Table{Columns: cols, Rows: n, Cursor: Cursor{Pos: 7}, Empty: "nothing here",
+					Cell: func(i int, c Column, sel bool) string {
+						switch c.ID {
+						case 0:
+							return fmt.Sprintf("row-%d-\x1b[31mred\x1b[0m-and-long", i)
+						case 1:
+							return fmt.Sprint(i)
+						}
+						if sel {
+							return PlainBar(0.5, c.Width)
+						}
+						return Bar(0.5, c.Width, style.C.Accent)
+					}}
+				lines := strings.Split(tb.Render("Things", "info", w, h, true), "\n")
+				if len(lines) != h {
+					t.Fatalf("%s %dx%d n=%d: %d lines", theme, w, h, n, len(lines))
+				}
+				for i, l := range lines {
+					if ansi.StringWidth(l) != w {
+						t.Fatalf("%s %dx%d n=%d: line %d is %d wide: %q", theme, w, h, n, i, ansi.StringWidth(l), ansi.Strip(l))
+					}
+				}
+				frame := ansi.Strip(strings.Join(lines, "\n"))
+				if n == 50 && h == 30 && !strings.Contains(frame, "1–26 of 50") {
+					t.Errorf("%dx%d: no position in %s", w, h, frame)
+				}
+				if n == 0 && h >= 10 && !strings.Contains(frame, "nothing here") {
+					t.Errorf("%dx%d: empty table says nothing", w, h)
+				}
+			}
+		}
+	}
+}

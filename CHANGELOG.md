@@ -6,6 +6,14 @@ versions follow [Semantic Versioning](https://semver.org/); below v1, minor vers
 ## [Unreleased]
 
 ### Added
+- `widget.Table`: rows under column titles in a card, the selected row highlighted, scrolled to keep it in view,
+  with "1–20 of 312" in the card's info when not every row fits. `widget.FitColumns` drops columns by priority and
+  gives the width left over to the flex column; `widget.Cursor` keeps a selection in view; `widget.PlainBar` is a
+  bar for a selected row. pulse's process table and harbor's tables both use it.
+
+## [0.1.0]
+
+### Added
 - First version, extracted from pulse v0.4.0: `style` (themes, `NO_COLOR`, mono glyphs), `layout`, `widget` (cards,
   bars, graphs, history ring), `chrome` (logo, header with tabs and status, footer, questions, help, the full-screen
   frame), `learn`, `format`, `ansisvg`, `termsetup`, and `frametest` for testing frames.
