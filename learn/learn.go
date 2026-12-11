@@ -22,20 +22,31 @@ type Topic struct {
 }
 
 // Render lays out intro and topics for a viewport w cells wide, with text
-// at most 100 cells wide for readability.
+// at most 100 cells wide for readability. Every line fits in w from 8
+// cells up; narrower than that, lines may not fit, but Render still works.
 func Render(intro string, topics []Topic, w int) string {
-	textW := min(w-4, 100)
+	w = max(w, 1)
+	textW := max(1, min(w-4, 100))
 	var b strings.Builder
 	if intro != "" {
-		b.WriteString(style.S.Muted.Render(intro) + "\n\n")
+		for _, line := range format.Wrap(intro, min(w, 100)) {
+			b.WriteString(style.S.Muted.Render(line) + "\n")
+		}
+		b.WriteString("\n")
 	}
 	for i, t := range topics {
 		if i > 0 {
 			b.WriteString("\n" + style.S.Faint.Render("  "+strings.Repeat("─", min(textW, 40))) + "\n\n")
 		}
-		b.WriteString(style.FG(style.C.Accent).Render("● ") + style.S.Bold.Render(t.Title) + "\n")
+		for j, line := range format.Wrap(t.Title, max(1, w-2)) {
+			mark := "  "
+			if j == 0 {
+				mark = style.FG(style.C.Accent).Render("● ")
+			}
+			b.WriteString(mark + style.S.Bold.Render(line) + "\n")
+		}
 		if t.Source != "" {
-			b.WriteString("  " + style.S.Muted.Render("source ") + style.FG(style.C.Cyan).Render(t.Source) + "\n")
+			b.WriteString(sourceLines(t.Source, min(w, 100)))
 		}
 		for _, p := range t.Body {
 			b.WriteString("\n")
@@ -43,6 +54,27 @@ func Render(intro string, topics []Topic, w int) string {
 				b.WriteString("  " + style.S.Subtle.Render(line) + "\n")
 			}
 		}
+	}
+	return b.String()
+}
+
+// sourceLines lays out "source" and src in w cells: on one line when it
+// fits, continuation lines aligned under the source; in a narrow column,
+// the label on a line of its own.
+func sourceLines(src string, w int) string {
+	const label = "  source "
+	var b strings.Builder
+	indent, width := len(label), w-len(label)
+	if width < 24 { // too narrow for names like memory.current,
+		b.WriteString("  " + style.S.Muted.Render("source") + "\n")
+		indent, width = 2, max(1, w-2)
+	}
+	for j, line := range format.Wrap(src, width) {
+		lead := strings.Repeat(" ", indent)
+		if j == 0 && indent == len(label) {
+			lead = "  " + style.S.Muted.Render("source ")
+		}
+		b.WriteString(lead + style.FG(style.C.Cyan).Render(line) + "\n")
 	}
 	return b.String()
 }
