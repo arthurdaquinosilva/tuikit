@@ -44,9 +44,14 @@ func BodySize(w, h int) (bw, bh int) { return w - 2, h - Height }
 
 // Logo is an app's name drawn two rows tall, typically in half blocks:
 // Rows[0] holds the top half of each letter, Rows[1] the bottom half.
-// Letters are shaded along the theme's gradient.
+// Letters are shaded left to right along Colors, or the theme's gradient.
 type Logo struct {
 	Rows [2][]string
+	// Colors returns the colours to shade the letters along, from the
+	// current theme's colours (style.C), so that the logo follows a theme
+	// change; nil means the theme's gradient. Letters between two colours
+	// get a blend of them.
+	Colors func() []lipgloss.Color
 }
 
 // Width is the logo's width in cells: its letters with one-cell gaps.
@@ -54,13 +59,17 @@ func (l Logo) Width() int { return layout.Width(strings.Join(l.Rows[0], " ")) }
 
 // Line renders one row (0 or 1) of the logo.
 func (l Logo) Line(row int) string {
-	g := style.C.Gradient
+	stops := style.C.Gradient
+	if l.Colors != nil {
+		stops = l.Colors()
+	}
+	g := style.Ramp(len(l.Rows[row]), stops...)
 	var b strings.Builder
 	for i, letter := range l.Rows[row] {
 		if i > 0 {
 			b.WriteByte(' ')
 		}
-		b.WriteString(lipgloss.NewStyle().Foreground(g[i%len(g)]).Render(letter))
+		b.WriteString(lipgloss.NewStyle().Foreground(g[i]).Render(letter))
 	}
 	return b.String()
 }
