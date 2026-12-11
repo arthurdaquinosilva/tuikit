@@ -5,6 +5,8 @@ versions follow [Semantic Versioning](https://semver.org/); below v1, minor vers
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-11
+
 ### Fixed
 - `learn.Render` wraps the intro, topic titles and sources as well as the body: in a narrow viewport they were cut
   off. A source's continuation lines align under it, and in a narrow column the "source" label gets a line of its
