@@ -5,6 +5,12 @@ versions follow [Semantic Versioning](https://semver.org/); below v1, minor vers
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-12
+
+### Added
+- `chrome.HelpScrolled`: the help screen from a line offset, with "a–b of n" in its info when the keys do not all
+  fit; `chrome.HelpLines` gives the lines, so a caller knows how far it scrolls. `Help` is `HelpScrolled` at 0.
+
 ## [0.5.0] - 2026-12-12
 
 ### Added

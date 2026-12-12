@@ -112,3 +112,30 @@ func TestHelp(t *testing.T) {
 		frametest.Check(t, fmt.Sprintf("help@%d", w), Help("v1", groups, []string{"note"}, w, 20), w, 20)
 	}
 }
+
+// Help taller than its card scrolls, says which lines are in view, and
+// stops with its last line at the bottom.
+func TestHelpScrolled(t *testing.T) {
+	var items []Binding
+	for i := 0; i < 40; i++ {
+		items = append(items, Binding{fmt.Sprint("k", i), fmt.Sprint("does ", i)})
+	}
+	groups := []Group{{"Many", items}}
+	n := len(HelpLines(groups, []string{"the note"}, 60))
+	rows := widget.CardBody(20)
+	for _, off := range []int{0, 5, 1000} {
+		s := HelpScrolled("v1", groups, []string{"the note"}, 60, 20, off)
+		frametest.Check(t, fmt.Sprintf("help+%d", off), s, 60, 20)
+		top := max(0, min(off, n-rows))
+		plain := ansi.Strip(s)
+		if want := fmt.Sprintf("%d–%d of %d", top+1, top+rows, n); !strings.Contains(plain, want) {
+			t.Errorf("off %d: want %q in\n%s", off, want, plain)
+		}
+		if off == 1000 && !strings.Contains(plain, "the note") {
+			t.Errorf("scrolled to the end, the note is not in view:\n%s", plain)
+		}
+	}
+	if s := ansi.Strip(Help("v1", groups[:0], nil, 60, 20)); strings.Contains(s, " of ") {
+		t.Errorf("help that fits counts its lines:\n%s", s)
+	}
+}

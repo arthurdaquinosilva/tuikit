@@ -1,6 +1,8 @@
 package chrome
 
 import (
+	"fmt"
+
 	"github.com/arthurdaquinosilva/tuikit/layout"
 	"github.com/arthurdaquinosilva/tuikit/style"
 	"github.com/arthurdaquinosilva/tuikit/widget"
@@ -20,6 +22,30 @@ type Group struct {
 // Help draws the keyboard help as a w×h card: groups in one column, or two
 // when the card is wide enough, followed by the note lines.
 func Help(info string, groups []Group, note []string, w, h int) string {
+	return HelpScrolled(info, groups, note, w, h, 0)
+}
+
+// HelpScrolled is Help scrolled down by off lines, for help taller than its
+// card; off is clamped so that the last line is at the bottom at most.
+// When not every line fits, the info gains the lines in view: "1–20 of 48".
+func HelpScrolled(info string, groups []Group, note []string, w, h, off int) string {
+	lines := HelpLines(groups, note, w)
+	rows := widget.CardBody(h)
+	off = max(0, min(off, len(lines)-rows))
+	if len(lines) > rows && rows > 0 {
+		if info != "" {
+			info += style.S.Faint.Render("  ·  ")
+		}
+		info += style.S.Muted.Render(fmt.Sprintf("%d–%d of %d", off+1, min(off+rows, len(lines)), len(lines)))
+	}
+	end := min(len(lines), off+max(0, rows))
+	return widget.Card("Keyboard & mouse", info, lines[min(off, end):end], w, h, true)
+}
+
+// HelpLines is the help's body in a card w wide: every line Help would
+// draw were the card tall enough. An app scrolling the help clamps its
+// offset with len(HelpLines(...)).
+func HelpLines(groups []Group, note []string, w int) []string {
 	inner := widget.CardInner(w)
 	colW, cols := inner, 1
 	if inner >= 100 {
@@ -54,5 +80,5 @@ func Help(info string, groups []Group, note []string, w, h int) string {
 			body = append(body, layout.Fit(l, colW)+"    "+r)
 		}
 	}
-	return widget.Card("Keyboard & mouse", info, append(body, note...), w, h, true)
+	return append(body, note...)
 }
