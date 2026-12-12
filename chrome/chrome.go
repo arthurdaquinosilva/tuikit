@@ -236,6 +236,20 @@ func Footer(hints []string, right string, w int) string {
 	return layout.Spread(left, right, w)
 }
 
+// Prompt is a footer that asks for text: label in the alert style, then
+// field, the text being typed with its cursor (a bubbles textinput's
+// View, say), then how to answer. Like Question, it replaces the footer
+// rather than opening a dialog.
+func Prompt(label, field string, w int) string {
+	hints := "   " + Hint("enter", "confirm") + "   " + Hint("esc", "cancel")
+	head := " " + style.Alert().Render(" "+label+" ") + " "
+	room := w - layout.Width(head) - layout.Width(hints)
+	if room < 10 {
+		hints, room = "", w-layout.Width(head)
+	}
+	return layout.Fit(head+layout.Fit(field, max(0, room))+hints, w)
+}
+
 // Question is a footer that asks for confirmation: msg in the alert style,
 // followed by how to answer.
 func Question(msg string, w int) string {

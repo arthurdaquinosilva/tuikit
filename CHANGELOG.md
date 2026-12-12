@@ -5,6 +5,11 @@ versions follow [Semantic Versioning](https://semver.org/); below v1, minor vers
 
 ## [Unreleased]
 
+### Added
+- `widget.Menu`: a focused card of choices, each with its key, a description of what it runs, and Danger or
+  Disabled marks; it scrolls to keep the selection in view. `chrome.Prompt`: a footer that asks for text.
+  DESIGN.md says where each goes: menus replace the card they are about, prompts the footer, never a modal.
+
 ## [0.3.1] - 2026-12-11
 
 ### Fixed

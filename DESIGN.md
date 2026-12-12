@@ -29,6 +29,10 @@ htop-like grid into padded cards is what these rules preserve.
   from the front. The last item is the app's state: live, paused, ended, connected…
 - **The footer** shows at most six or seven hints for the current screen, ending with `? all keys` and `q quit`. Any
   question (`Kill process 123?`) replaces the footer through `chrome.Question`, never a modal.
+- **Menus and prompts are not modals either.** A choice between actions (reset soft, mixed or hard) is a focused
+  card, `widget.Menu`, drawn in place of the card it is about (usually the detail beside a list), each item with its
+  key and, muted below it, what it runs. Text to type (a branch name, a commit summary) goes in the footer through
+  `chrome.Prompt`. Mark choices that lose work `Danger`, and say why one is `Disabled` rather than hiding it.
 
 ## Cards
 

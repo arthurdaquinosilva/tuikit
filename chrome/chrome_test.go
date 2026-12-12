@@ -91,6 +91,21 @@ func TestFooterKeepsQuit(t *testing.T) {
 	}
 }
 
+func TestPrompt(t *testing.T) {
+	for _, w := range []int{30, 80, 200} {
+		p := Prompt("New branch", "feature/x", w)
+		if got := ansi.StringWidth(p); got != w {
+			t.Errorf("%d: %d wide", w, got)
+		}
+		if s := ansi.Strip(p); !strings.Contains(s, "New branch") {
+			t.Errorf("%d: %q", w, s)
+		}
+	}
+	if s := ansi.Strip(Prompt("Name", "x", 80)); !strings.Contains(s, "enter confirm") || !strings.Contains(s, "esc cancel") {
+		t.Errorf("%q", s)
+	}
+}
+
 func TestHelp(t *testing.T) {
 	groups := []Group{{"General", []Binding{{"q", "quit"}, {"?", "help"}}}, {"Table", []Binding{{"↑↓", "move"}}}}
 	for _, w := range []int{60, 140} {

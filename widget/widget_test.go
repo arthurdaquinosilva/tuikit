@@ -1,6 +1,7 @@
 package widget
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
@@ -84,5 +85,27 @@ func TestGraphAndRing(t *testing.T) {
 	}
 	if Block(-3) != ' ' || Block(99) != '█' || Block(4) != '▄' {
 		t.Fatal("Block levels")
+	}
+}
+
+func TestMenu(t *testing.T) {
+	items := []MenuItem{
+		{Key: "s", Label: "Soft reset", Desc: "git reset --soft abc1234: keep the changes staged"},
+		{Key: "m", Label: "Mixed reset", Desc: "git reset --mixed abc1234"},
+		{Key: "h", Label: "Hard reset", Desc: "git reset --hard abc1234", Danger: true},
+		{Key: "x", Label: "Not now", Disabled: "there is nothing to reset"},
+		{Label: "Cancel"},
+	}
+	for _, sz := range [][2]int{{40, 8}, {60, 20}, {120, 30}, {12, 4}} {
+		for sel := range items {
+			got := Menu("Reset", "", items, sel, sz[0], sz[1])
+			frametest.Check(t, fmt.Sprintf("menu %dx%d sel %d", sz[0], sz[1], sel), got, sz[0], sz[1])
+			if sz[1] >= 8 && !strings.Contains(ansi.Strip(got), items[sel].Label) {
+				t.Errorf("%dx%d: the selected item %q is scrolled out of view:\n%s", sz[0], sz[1], items[sel].Label, ansi.Strip(got))
+			}
+		}
+	}
+	if n := MenuLines(items, 0); n != 3 {
+		t.Errorf("MenuLines = %d", n)
 	}
 }
