@@ -106,3 +106,28 @@ func TestTableFillsItsCard(t *testing.T) {
 		}
 	}
 }
+
+// Count says what the rows in view show: by default the rows themselves,
+// and with Count, the items they belong to.
+func TestTableCount(t *testing.T) {
+	cols := []Column{{ID: 0, Title: "NAME", Width: 10, Flex: true}}
+	cell := func(i int, c Column, sel bool) string { return fmt.Sprint(i) }
+	tb := Table{Columns: cols, Rows: 30, Cell: cell, Cursor: Cursor{Pos: 12}}
+	rows := TableRows(12, 0)
+	if got := ansi.Strip(tb.Render("Things", "", 60, 12, true)); !strings.Contains(got, fmt.Sprintf("%d–13 of 30", 14-rows)) {
+		t.Errorf("rows counted wrong:\n%s", got)
+	}
+	// Two rows an item: rows 0–1 are item 1, 2–3 item 2, and so on.
+	var gotFirst, gotLast int
+	tb.Count = func(first, last int) (int, int, int) {
+		gotFirst, gotLast = first, last
+		return first/2 + 1, last/2 + 1, 15
+	}
+	got := ansi.Strip(tb.Render("Things", "", 60, 12, true))
+	if gotFirst != 13-rows || gotLast != 12 {
+		t.Errorf("Count asked for rows %d–%d, want %d–12", gotFirst, gotLast, 13-rows)
+	}
+	if want := fmt.Sprintf("%d–7 of 15", (13-rows)/2+1); !strings.Contains(got, want) {
+		t.Errorf("want %q in:\n%s", want, got)
+	}
+}

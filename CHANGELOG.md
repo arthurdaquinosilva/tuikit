@@ -5,6 +5,12 @@ versions follow [Semantic Versioning](https://semver.org/); below v1, minor vers
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-12
+
+### Added
+- `widget.Table.Count`: what the rows in view show, for the "1–20 of 312" info, when an item takes more than one
+  row (a graph with lines between its commits counts commits, not rows).
+
 ## [0.4.0] - 2026-12-11
 
 ### Added

@@ -110,6 +110,11 @@ type Table struct {
 	Cursor Cursor
 	Above  []string // lines above the column titles, such as a toolbar
 	Empty  string   // said, muted, when there are no rows
+	// Count, when set, says what the rows first to last (counted from 0)
+	// show, for the info's "1–20 of 312": the items from to to (counted
+	// from 1) of total. A list whose items take more than one row, such as
+	// a graph with lines between its commits, counts its items.
+	Count func(first, last int) (from, to, total int)
 }
 
 // TableRows is how many rows a table shows in a card h tall with above
@@ -162,7 +167,11 @@ func (t Table) Render(title, info string, w, h int, focused bool) string {
 		if info != "" {
 			info += style.S.Faint.Render("  ·  ")
 		}
-		info += style.S.Muted.Render(fmt.Sprintf("%d–%d of %d", cur.Offset+1, min(cur.Offset+rows, t.Rows), t.Rows))
+		from, to, total := cur.Offset+1, min(cur.Offset+rows, t.Rows), t.Rows
+		if t.Count != nil {
+			from, to, total = t.Count(cur.Offset, to-1)
+		}
+		info += style.S.Muted.Render(fmt.Sprintf("%d–%d of %d", from, to, total))
 	}
 	return Card(title, info, body, w, h, focused)
 }
