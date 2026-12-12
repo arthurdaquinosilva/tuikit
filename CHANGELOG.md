@@ -5,6 +5,12 @@ versions follow [Semantic Versioning](https://semver.org/); below v1, minor vers
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-12
+
+### Fixed
+- `ansisvg` draws underlined (SGR 4) and struck-through (SGR 9) text, which it dropped: a screenshot of a view that
+  marks cells that way, so that mono shows them too, now shows them.
+
 ## [0.6.0] - 2026-12-12
 
 ### Added

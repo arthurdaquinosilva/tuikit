@@ -66,3 +66,18 @@ func TestGraphVersusBar(t *testing.T) {
 		t.Errorf("a lone row of full blocks is a bar: %v", got)
 	}
 }
+
+func TestDecorations(t *testing.T) {
+	svg := Render("\x1b[4mone\x1b[24m \x1b[9;1mtwo\x1b[0m \x1b[4;9mthree\x1b[m four", Options{})
+	for _, want := range []string{
+		`text-decoration="underline"`, `font-weight="700" text-decoration="line-through"`,
+		`text-decoration="underline line-through"`, `>four</text>`,
+	} {
+		if !strings.Contains(svg, want) {
+			t.Errorf("lacks %s:\n%s", want, svg)
+		}
+	}
+	if strings.Count(svg, "text-decoration") != 3 {
+		t.Errorf("a decoration leaked:\n%s", svg)
+	}
+}

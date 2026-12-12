@@ -39,12 +39,27 @@ type cell struct {
 	r        rune
 	fg, bg   string
 	bold     bool
+	deco     string // a text-decoration: underline, line-through, both, or none
 	occupied bool
 }
 
 type style struct {
-	fg, bg string
-	bold   bool
+	fg, bg        string
+	bold          bool
+	under, strike bool
+}
+
+// deco is the style's SVG text-decoration.
+func (s style) deco() string {
+	switch {
+	case s.under && s.strike:
+		return "underline line-through"
+	case s.under:
+		return "underline"
+	case s.strike:
+		return "line-through"
+	}
+	return ""
 }
 
 // Parse converts an ANSI frame into a grid of styled cells.
@@ -83,7 +98,7 @@ func parse(frame string) [][]cell {
 			if w <= 0 {
 				continue
 			}
-			row = append(row, cell{r: r, fg: st.fg, bg: st.bg, bold: st.bold, occupied: true})
+			row = append(row, cell{r: r, fg: st.fg, bg: st.bg, bold: st.bold, deco: st.deco(), occupied: true})
 			for k := 1; k < w; k++ {
 				row = append(row, cell{bg: st.bg}) // trailing half of a wide rune
 			}
@@ -115,6 +130,14 @@ func applySGR(st style, params string) style {
 			st.bold = true
 		case n == 22:
 			st.bold = false
+		case n == 4:
+			st.under = true
+		case n == 24:
+			st.under = false
+		case n == 9:
+			st.strike = true
+		case n == 29:
+			st.strike = false
 		case n == 39:
 			st.fg = ""
 		case n == 49:
@@ -241,7 +264,7 @@ func Render(frame string, o Options) string {
 			}
 			j := x
 			var run strings.Builder
-			for j < len(row) && row[j].occupied && row[j].fg == c.fg && row[j].bold == c.bold && !isShape(row[j].r) {
+			for j < len(row) && row[j].occupied && row[j].fg == c.fg && row[j].bold == c.bold && row[j].deco == c.deco && !isShape(row[j].r) {
 				run.WriteRune(row[j].r)
 				j++
 			}
@@ -250,6 +273,9 @@ func Render(frame string, o Options) string {
 			weight := ""
 			if c.bold {
 				weight = ` font-weight="700"`
+			}
+			if c.deco != "" {
+				weight += ` text-decoration="` + c.deco + `"`
 			}
 			fmt.Fprintf(&b, `<text x="%.2f" y="%.2f" fill="%s"%s textLength="%.2f" lengthAdjust="spacingAndGlyphs">%s</text>`,
 				float64(x)*cw, top+ch*0.74, fg, weight, float64(n)*cw, esc(text))
