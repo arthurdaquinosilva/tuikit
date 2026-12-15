@@ -5,6 +5,8 @@ versions follow [Semantic Versioning](https://semver.org/); below v1, minor vers
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-15
+
 ### Added
 - `chrome.Timeline`: the footer of an app showing its past, which pulse and harbor each had a copy of: the moment
   shown, a bar of all the readings remembered with the moments worth jumping to marked, and what a click on it means.
