@@ -75,3 +75,14 @@ func TestTruncate(t *testing.T) {
 		t.Errorf("got %q", got)
 	}
 }
+
+func TestElapsed(t *testing.T) {
+	for d, want := range map[time.Duration]string{
+		0: "0s", 45 * time.Second: "45s", 59*time.Second + 600*time.Millisecond: "1m 00s",
+		3*time.Minute + 12*time.Second: "3m 12s", 65 * time.Minute: "1h 05m",
+	} {
+		if got := Elapsed(d); got != want {
+			t.Errorf("%v: %q, want %q", d, got, want)
+		}
+	}
+}

@@ -5,6 +5,11 @@ versions follow [Semantic Versioning](https://semver.org/); below v1, minor vers
 
 ## [Unreleased]
 
+### Added
+- `chrome.Timeline`: the footer of an app showing its past, which pulse and harbor each had a copy of: the moment
+  shown, a bar of all the readings remembered with the moments worth jumping to marked, and what a click on it means.
+  `format.Elapsed` writes the time since: "45s", "3m 12s", "1h 05m".
+
 ## [0.6.1] - 2026-12-12
 
 ### Fixed

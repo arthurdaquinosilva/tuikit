@@ -149,6 +149,18 @@ func Ago(t, now time.Time) string {
 	return Uptime(d) + " ago"
 }
 
+// Elapsed formats a duration as people say it: "45s", "3m 12s", "1h 05m".
+func Elapsed(d time.Duration) string {
+	d = d.Round(time.Second)
+	switch {
+	case d < time.Minute:
+		return fmt.Sprintf("%ds", int(d.Seconds()))
+	case d < time.Hour:
+		return fmt.Sprintf("%dm %02ds", int(d.Minutes()), int(d.Seconds())%60)
+	}
+	return fmt.Sprintf("%dh %02dm", int(d.Hours()), int(d.Minutes())%60)
+}
+
 // Truncate shortens plain (non-ANSI) text to w cells with an ellipsis.
 func Truncate(s string, w int) string {
 	if w <= 0 {
