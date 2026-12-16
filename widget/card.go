@@ -83,9 +83,12 @@ func Card(title, info string, body []string, w, h int, focused bool) string {
 
 	side := bs.Render("│")
 	pad := strings.Repeat(" ", CardPadX)
+	// The body starts CardTop rows down: one padding row, or two when cards
+	// are filled but this one keeps its border (mono), so that clicks land.
+	padRows := CardTop - 1
 	for row := 0; row < h-2; row++ {
 		line := ""
-		if j := row - 1; j >= 0 && j < len(body) {
+		if j := row - padRows; j >= 0 && j < len(body) {
 			line = body[j]
 		}
 		b.WriteString("\n" + side + pad + layout.Fit(line, inner) + pad + side)

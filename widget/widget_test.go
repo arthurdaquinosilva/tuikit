@@ -67,8 +67,12 @@ func TestFilledCard(t *testing.T) {
 		}
 	}
 	frametest.WithTheme(t, "mono", termenv.ANSI)
-	if c := Card("Title", "", nil, 30, 7, false); !strings.Contains(c, "╭") {
+	c := strings.Split(Card("Title", "", []string{"body"}, 30, 7, false), "\n")
+	if !strings.Contains(c[0], "╭") {
 		t.Fatal("mono has no background to show, so its cards keep the border")
+	}
+	if !strings.Contains(c[CardTop], "body") {
+		t.Fatalf("a bordered card with filled sizes starts its body at CardTop (%d):\n%s", CardTop, strings.Join(c, "\n"))
 	}
 	if err := style.SetCards("round"); err == nil {
 		t.Fatal("an unknown card style should be refused")

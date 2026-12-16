@@ -5,6 +5,12 @@ versions follow [Semantic Versioning](https://semver.org/); below v1, minor vers
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-16
+
+### Fixed
+- In mono with filled cards, a card keeps its border, but its body started a row above `widget.CardTop`, so clicks
+  landed on the row above. Its body now starts at `CardTop`.
+
 ## [0.8.0] - 2026-12-16
 
 ### Added
