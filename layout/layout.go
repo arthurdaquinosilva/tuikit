@@ -11,13 +11,26 @@ import (
 
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
+
+	"github.com/arthurdaquinosilva/tuikit/style"
 )
 
-// Spacing between cards: whitespace, not lines, separates content.
-const (
-	GapX = 1 // columns between side-by-side cards
-	GapY = 1 // blank rows between stacked cards
-)
+// Spacing between cards: whitespace, not lines, separates content. A cell
+// is about twice as tall as it is wide, so filled cards, which show their
+// gaps, get two columns beside them to match one row above and below.
+// GapX follows style.SetCards.
+var GapX = 1 // columns between side-by-side cards
+
+const GapY = 1 // blank rows between stacked cards
+
+func init() {
+	style.OnChange(func() {
+		GapX = 1
+		if style.IsFilled() {
+			GapX = 2
+		}
+	})
+}
 
 // Width returns the display width of s, ignoring ANSI escape sequences.
 func Width(s string) int { return ansi.StringWidth(s) }

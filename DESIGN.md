@@ -39,13 +39,20 @@ htop-like grid into padded cards is what these rules preserve.
 
 ## Cards
 
-- **Content lives in cards** (`widget.Card`): a faint rounded border with the title set in the top edge, an optional
-  info string on the right of that edge, one row of top padding and two columns of side padding.
+- **Two card styles**, chosen by the user (`style.SetCards`; apps offer `--cards` and a `cards` setting, next to the
+  theme). *Bordered*, the default: a faint rounded border with the title set in the top edge. *Filled*: no border, a
+  background barely off the terminal's, a blank row above the title, two columns between cards beside each other and
+  a blank row above the footer. Mono keeps borders, with a filled card's sizes. Never assume either: geometry comes
+  from `widget.CardChrome`, `widget.CardTop`, `layout.GapX` and `chrome.Height`, which follow the setting, so read them
+  when laying out, not into constants at startup.
+- **Content lives in cards** (`widget.Card`): a title, an optional info string on the right of the title's row, one
+  row of padding below it and two columns of side padding.
 - **Whitespace separates, lines don't.** Cards are separated by gaps (`layout.Row`, `layout.Stack`), never by shared
   borders or ruled grids. Inside a card, use blank lines, not separators.
 - **One headline per card.** A card leads with the one number that answers its question (`27%`, `14.4 GiB`) in
   `style.S.Big`, followed by a muted qualifier (`of 24.0 GiB`). Detail comes below it, never beside it.
-- **The focused card** (where keys go) gets the highlighted border. Only one at a time.
+- **The focused card** (where keys go) gets the highlighted border, or when filled a touch bluer background and its
+  title in the accent colour. Only one at a time.
 - **Help and Learn** are cards too: `chrome.Help`, and `learn.Render` inside a scrolling viewport.
 
 ## Colour
@@ -92,7 +99,8 @@ the help screen. When data is missing, say why and what would fix it, as pulse's
 
 1. Built from `widget.Card`s joined by `layout.Row` and `layout.Stack`, inside `chrome.Screen`.
 2. One headline per card; no colour without a meaning; legends for every stacked bar.
-3. Renders exactly at every `frametest.Sizes` entry in all themes (`style.Names()`), checked by a test.
+3. Renders exactly at every `frametest.Sizes` entry in all themes (`style.Names()`) and both card styles
+   (`style.CardStyles()`, `frametest.WithCards`), checked by a test.
 4. Mono output passes `frametest.NoColour` and is still readable.
 5. Footer hints updated; new keys listed in the help groups.
 6. A Learn topic for anything that needs explaining.

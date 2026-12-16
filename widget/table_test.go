@@ -63,6 +63,13 @@ func TestCursor(t *testing.T) {
 }
 
 func TestTableFillsItsCard(t *testing.T) {
+	for _, cards := range style.CardStyles() {
+		frametest.WithCards(t, cards)
+		testTableFillsItsCard(t)
+	}
+}
+
+func testTableFillsItsCard(t *testing.T) {
 	cols := []Column{
 		{ID: 0, Title: "NAME", Width: 10, Flex: true},
 		{ID: 1, Title: "CPU", Width: 5, Right: true, Active: true},
@@ -96,7 +103,7 @@ func TestTableFillsItsCard(t *testing.T) {
 					}
 				}
 				frame := ansi.Strip(strings.Join(lines, "\n"))
-				if n == 50 && h == 30 && !strings.Contains(frame, "1–26 of 50") {
+				if pos := fmt.Sprintf("1–%d of 50", CardBody(h)-1); n == 50 && h == 30 && !strings.Contains(frame, pos) {
 					t.Errorf("%dx%d: no position in %s", w, h, frame)
 				}
 				if n == 0 && h >= 10 && !strings.Contains(frame, "nothing here") {

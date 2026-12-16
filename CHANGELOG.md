@@ -5,6 +5,17 @@ versions follow [Semantic Versioning](https://semver.org/); below v1, minor vers
 
 ## [Unreleased]
 
+### Added
+- Filled cards: `style.SetCards("filled")` draws each card on a background barely off the terminal's, without a
+  border, with a blank row above its title; cards beside each other get two columns between them, so gaps look even,
+  and the frame a blank row above the footer. The focused card is a touch bluer, with its title in the accent colour.
+  Mono keeps borders. `style.CardStyles`, `style.Cards`, `style.IsFilled`; `frametest.WithCards`.
+- `widget.CardTop`: the rows above a card's body, for hit-testing.
+
+### Changed
+- `widget.CardChrome`, `layout.GapX` and `chrome.Height` are variables, not constants: they follow the card style.
+  Code that used them in a constant must read them instead.
+
 ## [0.7.0] - 2026-12-15
 
 ### Added

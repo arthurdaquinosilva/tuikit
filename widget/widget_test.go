@@ -13,6 +13,13 @@ import (
 )
 
 func TestCardFillsItsBox(t *testing.T) {
+	for _, cards := range style.CardStyles() {
+		frametest.WithCards(t, cards)
+		testCardFillsItsBox(t)
+	}
+}
+
+func testCardFillsItsBox(t *testing.T) {
 	for _, theme := range style.Names() {
 		frametest.WithTheme(t, theme, termenv.TrueColor)
 		for _, sz := range [][2]int{{8, 3}, {20, 5}, {40, 12}, {120, 30}} {
@@ -32,6 +39,39 @@ func TestCardFillsItsBox(t *testing.T) {
 	}
 	if Card("t", "", nil, 5, 5, false) != "" || Card("t", "", nil, 20, 2, false) != "" {
 		t.Fatal("a card too small to draw should be empty")
+	}
+}
+
+func TestFilledCard(t *testing.T) {
+	frametest.WithCards(t, style.Filled)
+	if CardChrome != 4 || CardTop != 3 || CardBody(10) != 6 {
+		t.Fatalf("filled geometry: chrome %d, top %d, body %d", CardChrome, CardTop, CardBody(10))
+	}
+	frametest.WithTheme(t, "dark", termenv.TrueColor)
+	lines := strings.Split(Card("Title", "info", []string{"body", "a\x1b[31mred\x1b[0m b"}, 30, 7, false), "\n")
+	plain := ansi.Strip(strings.Join(lines, "\n"))
+	if strings.ContainsAny(plain, "╭╮╰╯│─") {
+		t.Fatalf("a filled card has no border:\n%s", plain)
+	}
+	if strings.TrimSpace(ansi.Strip(lines[0])) != "" || !strings.HasPrefix(ansi.Strip(lines[1]), "   Title") ||
+		!strings.HasPrefix(ansi.Strip(lines[3]), "   body") {
+		t.Fatalf("want a blank row, the title and the body aligned:\n%s", plain)
+	}
+	// The background is set again after every reset inside, so that a
+	// coloured word does not end it.
+	for i, l := range lines {
+		if strings.Count(l, "\x1b[0m") != strings.Count(l, "\x1b[0m\x1b[48;2;") {
+			if !strings.HasSuffix(l, "\x1b[0m") || strings.Count(l, "\x1b[0m") != strings.Count(l, "\x1b[0m\x1b[48;2;")+1 {
+				t.Fatalf("line %d loses its background: %q", i, l)
+			}
+		}
+	}
+	frametest.WithTheme(t, "mono", termenv.ANSI)
+	if c := Card("Title", "", nil, 30, 7, false); !strings.Contains(c, "╭") {
+		t.Fatal("mono has no background to show, so its cards keep the border")
+	}
+	if err := style.SetCards("round"); err == nil {
+		t.Fatal("an unknown card style should be refused")
 	}
 }
 

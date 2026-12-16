@@ -11,14 +11,14 @@ Read [DESIGN.md](DESIGN.md) before building a view: it is the contract every app
 
 | Package | What it does |
 |---|---|
-| `style` | Themes (`dark`, `light`, `colorblind`, `mono`), the current colours `C` and styles `S`, `NO_COLOR` handling, mono glyphs |
+| `style` | Themes (`dark`, `light`, `colorblind`, `mono`), card styles (`bordered`, `filled`), the current colours `C` and styles `S`, `NO_COLOR` handling, mono glyphs |
 | `layout` | ANSI-aware width, fitting and joining: `Fit`, `Spread`, `Row`, `Stack`, `Split`, `Lines` |
 | `widget` | `Card`, `Bar`, `StackedBar`, `Graph` and its history `Ring` |
 | `chrome` | The frame: `Logo`, `Header` with tabs and status, `Footer` of hints, `Question`, `Help`, and `Screen` to put it together |
 | `learn` | Renders explanation topics for an app's Learn view |
 | `format` | Short human numbers: `Bytes` (IEC), rates, counts, durations, wrapping |
 | `ansisvg` | Renders a frame as an SVG, for screenshots generated in tests |
-| `frametest` | Test helpers: `Check` a frame fills w×h exactly, `WithTheme`, `NoColour`, standard `Sizes` |
+| `frametest` | Test helpers: `Check` a frame fills w×h exactly, `WithTheme`, `WithCards`, `NoColour`, standard `Sizes` |
 | `termsetup` | Blank-import it from `main` so Bubble Tea's terminal colour probe cannot stall startup |
 
 ## Using it
@@ -55,6 +55,8 @@ func (m model) View() string {
 
 Call `style.Configure(theme)` once at startup (theme `""` picks dark, or mono under `NO_COLOR`). If an app gives
 colours meanings of its own, compute them in `style.OnChange` so they follow theme switches.
+`style.SetCards("filled")` draws cards on a background instead of a border; call it at startup too, before laying out,
+as card sizes, gaps and the frame's height follow it.
 
 [examples/demo](examples/demo) is a complete small app; run it with `go run ./examples/demo`.
 

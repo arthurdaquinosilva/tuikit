@@ -26,6 +26,18 @@ func header(active int) Header {
 }
 
 func TestScreenFillsTheTerminal(t *testing.T) {
+	for _, cards := range style.CardStyles() {
+		frametest.WithCards(t, cards)
+		testScreenFillsTheTerminal(t)
+	}
+	frametest.WithCards(t, style.Filled)
+	lines := strings.Split(Screen{Header: header(0), Footer: "keys"}.Render(80, 24), "\n")
+	if lines[len(lines)-1] != "keys"+strings.Repeat(" ", 76) || strings.TrimSpace(lines[len(lines)-2]) != "" {
+		t.Fatalf("filled cards want a blank row above the footer: %q", lines[len(lines)-2:])
+	}
+}
+
+func testScreenFillsTheTerminal(t *testing.T) {
 	for _, theme := range style.Names() {
 		frametest.WithTheme(t, theme, termenv.TrueColor)
 		for _, sz := range frametest.Sizes {

@@ -28,15 +28,30 @@ const (
 	MinWidth  = 70
 	MinHeight = 20
 
-	// Rows of chrome: a blank row, two header rows, the rule, a blank row
-	// above the body (Top), and the footer below it.
-	Top    = 5
-	Height = Top + 1
+	// Rows of chrome above the body: a blank row, two header rows, the
+	// rule and a blank row.
+	Top = 5
 
 	// TabRow is the screen row of the tab labels, for mouse hit-testing
 	// together with the rule beneath it (TabRow+1).
 	TabRow = 2
 )
+
+// Height is the rows of chrome: Top, and the footer below the body, with a
+// blank row above it when cards are filled, as no border ends the last one.
+// It follows style.SetCards.
+var Height = Top + 1
+
+func init() {
+	style.OnChange(func() { Height = Top + 1 + footGap() })
+}
+
+func footGap() int {
+	if style.IsFilled() {
+		return 1
+	}
+	return 0
+}
 
 // BodySize is the area left for content in a w×h terminal: one column of
 // margin on each side, and the chrome rows above and below.
@@ -204,7 +219,7 @@ func (s Screen) Render(w, h int) string {
 		lines[i] = " " + l + " "
 	}
 	return "\n" + s.Header.Render(w) + "\n" + s.Header.Rule(w) + "\n\n" +
-		strings.Join(lines, "\n") + "\n" + layout.Fit(s.Footer, w)
+		strings.Join(lines, "\n") + strings.Repeat("\n", 1+footGap()) + layout.Fit(s.Footer, w)
 }
 
 // Loading is a body showing the logo and a message, centred.

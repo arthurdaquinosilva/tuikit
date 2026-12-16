@@ -124,8 +124,8 @@ func Mono() bool { return mono }
 // Register adds or replaces a theme. It does not switch to it.
 func Register(name string, p Palette) { palettes[name] = p }
 
-// OnChange registers f to run after every theme change, and once now. Apps
-// use it to recompute colours of their own derived from C.
+// OnChange registers f to run after every change of theme or card style, and
+// once now. Apps use it to recompute colours of their own derived from C.
 func OnChange(f func()) {
 	onChange = append(onChange, f)
 	f()
@@ -144,6 +144,44 @@ func Set(name string) error {
 		applyPalette(p)
 		current = name
 	}
+	for _, f := range onChange {
+		f()
+	}
+	return nil
+}
+
+// The card styles: "bordered" draws a card as a faint rounded border, and
+// "filled" as a background barely off the terminal's, without a border, with
+// wider gaps beside cards and a blank row above the footer.
+const (
+	Bordered = "bordered"
+	Filled   = "filled"
+)
+
+var cards = Bordered
+
+// CardStyles lists the card styles, the default first.
+func CardStyles() []string { return []string{Bordered, Filled} }
+
+// Cards is the card style in use.
+func Cards() string { return cards }
+
+// IsFilled reports whether cards are filled. Mono draws them bordered
+// anyway, as it has no background to show, but keeps their geometry.
+func IsFilled() bool { return cards == Filled }
+
+// SetCards selects the card style for every later frame, and runs what
+// OnChange registered, as the sizes of cards, gaps and the frame follow it.
+// "" means bordered.
+func SetCards(name string) error {
+	switch name {
+	case "":
+		name = Bordered
+	case Bordered, Filled:
+	default:
+		return fmt.Errorf("unknown card style %q (available: %s)", name, strings.Join(CardStyles(), ", "))
+	}
+	cards = name
 	for _, f := range onChange {
 		f()
 	}

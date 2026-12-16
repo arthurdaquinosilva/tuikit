@@ -60,6 +60,16 @@ func WithTheme(t testing.TB, name string, profile termenv.Profile) {
 	})
 }
 
+// WithCards switches to card style name for the rest of the test, restoring
+// bordered cards afterwards.
+func WithCards(t testing.TB, name string) {
+	t.Helper()
+	if err := style.SetCards(name); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = style.SetCards(style.Bordered) })
+}
+
 var colourSGR = regexp.MustCompile(`\x1b\[[0-9;]*(38|48);[25];`)
 
 // NoColour fails t if frame sets any 256-colour or true-colour foreground

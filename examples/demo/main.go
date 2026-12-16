@@ -194,7 +194,12 @@ func (m model) overview(w, h int) string {
 
 func main() {
 	theme := flag.String("theme", "", "colour theme: "+strings.Join(style.Names(), ", "))
+	cards := flag.String("cards", "", "card style: "+strings.Join(style.CardStyles(), ", "))
 	flag.Parse()
+	if err := style.SetCards(*cards); err != nil {
+		fmt.Fprintln(os.Stderr, "demo:", err)
+		os.Exit(2)
+	}
 	if err := style.Configure(*theme); err != nil {
 		fmt.Fprintln(os.Stderr, "demo:", err)
 		os.Exit(2)

@@ -3,7 +3,18 @@ package layout
 import (
 	"strings"
 	"testing"
+
+	"github.com/arthurdaquinosilva/tuikit/style"
 )
+
+func TestGapFollowsTheCards(t *testing.T) {
+	_ = style.SetCards(style.Filled)
+	filled := GapX
+	_ = style.SetCards(style.Bordered)
+	if filled != 2 || GapX != 1 {
+		t.Fatalf("GapX: %d filled, %d bordered; want 2 and 1", filled, GapX)
+	}
+}
 
 func TestFit(t *testing.T) {
 	red := "\x1b[31mhello\x1b[0m"
