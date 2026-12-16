@@ -5,6 +5,8 @@ versions follow [Semantic Versioning](https://semver.org/); below v1, minor vers
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-16
+
 ### Added
 - Filled cards: `style.SetCards("filled")` draws each card on a background barely off the terminal's, without a
   border, with a blank row above its title; cards beside each other get two columns between them, so gaps look even,
