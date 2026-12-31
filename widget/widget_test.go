@@ -149,7 +149,32 @@ func TestMenu(t *testing.T) {
 			}
 		}
 	}
-	if n := MenuLines(items, 0); n != 3 {
+	if n := MenuLines(items, 0, 120); n != 3 {
 		t.Errorf("MenuLines = %d", n)
+	}
+}
+
+// A description too long for its card wraps below the label instead of
+// being cut, and MenuLines counts the lines it takes.
+func TestMenuWrapsDescriptions(t *testing.T) {
+	desc := "git reset --hard: move the branch and discard the changes in the index and the work tree too"
+	items := []MenuItem{{Key: "h", Label: "Hard reset", Desc: desc, Danger: true}, {Key: "c", Label: "Cancel"}}
+	for _, w := range []int{30, 44, 60} {
+		got := ansi.Strip(Menu("Reset", "", items, 0, w, 20))
+		frametest.Check(t, fmt.Sprintf("menu %d", w), Menu("Reset", "", items, 0, w, 20), w, 20)
+		if strings.Contains(got, "…") {
+			t.Errorf("%d wide: a description is cut:\n%s", w, got)
+		}
+		var words []string
+		for _, l := range strings.Split(got, "\n") {
+			words = append(words, strings.Fields(strings.Trim(l, "│╭╮╰╯─ "))...)
+		}
+		if !strings.Contains(strings.Join(words, " "), desc) {
+			t.Errorf("%d wide: the description is not all there:\n%s", w, got)
+		}
+		n := 1 + len(menuDesc(items, 0, w)) + 1
+		if MenuLines(items, 0, w) != n || n < 3 {
+			t.Errorf("%d wide: MenuLines = %d, want %d", w, MenuLines(items, 0, w), n)
+		}
 	}
 }

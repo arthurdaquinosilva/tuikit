@@ -138,3 +138,31 @@ func TestTableCount(t *testing.T) {
 		t.Errorf("want %q in:\n%s", want, got)
 	}
 }
+
+// Width is the card a table needs to show every cell in full: no less
+// than its widest row, and drawn that wide nothing is cut.
+func TestTableWidth(t *testing.T) {
+	names := []string{"main.go", "internal/server/limiter.go", "go.mod"}
+	tb := Table{
+		Columns: []Column{{ID: 0, Title: "STATE", Width: 8}, {ID: 1, Title: "PATH", Width: 12, Flex: true}},
+		Rows:    len(names),
+		Cell: func(i int, c Column, _ bool) string {
+			if c.ID == 0 {
+				return "modified"
+			}
+			return names[i]
+		},
+	}
+	w := tb.Width()
+	if want := 8 + TableGap + len("internal/server/limiter.go") + CardInnerPad; w != want {
+		t.Errorf("Width = %d, want %d", w, want)
+	}
+	got := ansi.Strip(tb.Render("Files", "", w, 10, false))
+	if strings.Contains(got, "…") || !strings.Contains(got, "internal/server/limiter.go") {
+		t.Errorf("drawn %d wide, a cell is cut:\n%s", w, got)
+	}
+	tb.Above = []string{strings.Repeat("x", 60)}
+	if tb.Width() != 60+CardInnerPad {
+		t.Errorf("a wider line above: Width = %d", tb.Width())
+	}
+}

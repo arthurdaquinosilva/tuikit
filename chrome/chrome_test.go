@@ -151,3 +151,15 @@ func TestHelpScrolled(t *testing.T) {
 		t.Errorf("help that fits counts its lines:\n%s", s)
 	}
 }
+
+// Help's key column fits the longest keys, so none is cut.
+func TestHelpFitsLongKeys(t *testing.T) {
+	groups := []Group{{Title: "Move", Items: []Binding{{Keys: "pgup pgdn ctrl+u", Desc: "a page up or down"}, {Keys: "q", Desc: "quit"}}}}
+	for _, w := range []int{70, 120, 200} {
+		for _, l := range HelpLines(groups, nil, w) {
+			if strings.Contains(ansi.Strip(l), "…") {
+				t.Errorf("%d wide: %q", w, ansi.Strip(l))
+			}
+		}
+	}
+}

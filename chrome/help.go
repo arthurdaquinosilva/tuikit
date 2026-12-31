@@ -51,10 +51,19 @@ func HelpLines(groups []Group, note []string, w int) []string {
 	if inner >= 100 {
 		cols, colW = 2, (inner-4)/2
 	}
+	// The key column fits the longest keys, so none is cut, but takes at
+	// most a third of a column: a description needs the room more.
+	keyW := 12
+	for _, g := range groups {
+		for _, b := range g.Items {
+			keyW = max(keyW, layout.Width(b.Keys)+2)
+		}
+	}
+	keyW = min(keyW, max(12, colW/3))
 	render := func(g Group) []string {
 		out := []string{style.S.Title.Render(g.Title)}
 		for _, b := range g.Items {
-			out = append(out, "  "+style.S.Key.Render(layout.Fit(b.Keys, 12))+style.S.Subtle.Render(b.Desc))
+			out = append(out, "  "+style.S.Key.Render(layout.Fit(b.Keys, keyW))+style.S.Subtle.Render(b.Desc))
 		}
 		return append(out, "")
 	}

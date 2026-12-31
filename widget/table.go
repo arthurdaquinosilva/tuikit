@@ -117,6 +117,40 @@ type Table struct {
 	Count func(first, last int) (from, to, total int)
 }
 
+// Width is how wide a card the table needs to show every column in full:
+// the widest cell (or title) of each column, the gaps between them, the
+// lines above, and the card's border and padding. It reads at most the
+// first tableWidthRows rows. An app splitting the screen gives a list this
+// much and its detail the rest, so short lists leave room for the detail.
+func (t Table) Width() int {
+	need := 0
+	for _, l := range t.Above {
+		need = max(need, layout.Width(l))
+	}
+	cols := 0
+	for j, c := range t.Columns {
+		cw := layout.Width(c.Title)
+		if !c.Flex {
+			cw = max(cw, c.Width)
+		}
+		for i := 0; i < min(t.Rows, tableWidthRows); i++ {
+			cw = max(cw, layout.Width(t.Cell(i, c, false)))
+		}
+		if j > 0 {
+			cols += TableGap
+		}
+		cols += cw
+	}
+	return max(need, cols) + CardInnerPad
+}
+
+// tableWidthRows bounds the rows Width reads, so a long list stays fast.
+const tableWidthRows = 500
+
+// CardInnerPad is what a card adds around its content: its border and its
+// padding on both sides.
+const CardInnerPad = 2 + 2*CardPadX
+
 // TableRows is how many rows a table shows in a card h tall with above
 // lines over its column titles.
 func TableRows(h, above int) int { return max(0, CardBody(h)-above-1) }

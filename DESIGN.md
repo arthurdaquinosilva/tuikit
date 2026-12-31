@@ -86,6 +86,10 @@ htop-like grid into padded cards is what these rules preserve.
   theme, with no line too long or missing. Test it with `frametest.Check` across `frametest.Sizes`.
 - **Degrade gracefully.** When space shrinks, drop the least important content first: an info string, then a
   graph's height, then a whole card. Never shrink text below readability or wrap tables.
+- **Give the width to what needs it.** A list beside its detail takes no more than its rows need
+  (`Table.Width`), so a short list of names leaves the room to the detail, where lines are long. Text meant to be
+  read whole, such as a menu item's description or a key's help, wraps or gets its room rather than being cut with
+  `…`; cut only what is repeated in full elsewhere, such as a message in a list whose detail shows it.
 - **Hit-testing uses the same layout as drawing.** Compute geometry once (like `Header.Layout`) and use it for both,
   so clicks always land where things are drawn.
 
