@@ -1,6 +1,7 @@
 package widget
 
 import (
+	"github.com/arthurdaquinosilva/tuikit/format"
 	"github.com/arthurdaquinosilva/tuikit/layout"
 	"github.com/arthurdaquinosilva/tuikit/style"
 )
@@ -18,17 +19,40 @@ type MenuItem struct {
 	Disabled string
 }
 
-// MenuLines is how many lines item i takes in a Menu: its label, its
-// description if any, and a blank line between items.
-func MenuLines(items []MenuItem, i int) int {
-	n := 1
-	if items[i].Desc != "" || items[i].Disabled != "" {
-		n++
-	}
+// MenuLines is how many lines item i takes in a Menu w wide: its label,
+// its description wrapped to the card, and a blank line between items.
+func MenuLines(items []MenuItem, i, w int) int {
+	n := 1 + len(menuDesc(items, i, w))
 	if i < len(items)-1 {
 		n++
 	}
 	return n
+}
+
+// menuKeyW is the width of the menu's key column, gap included.
+func menuKeyW(items []MenuItem) int {
+	keyW := 0
+	for _, it := range items {
+		keyW = max(keyW, layout.Width(it.Key))
+	}
+	if keyW > 0 {
+		keyW += 2
+	}
+	return keyW
+}
+
+// menuDesc is item i's description (or why it is disabled) wrapped to fit
+// below its label in a menu w wide: a description is read in full, so it
+// wraps rather than being cut.
+func menuDesc(items []MenuItem, i, w int) []string {
+	desc := items[i].Desc
+	if items[i].Disabled != "" {
+		desc = items[i].Disabled
+	}
+	if desc == "" {
+		return nil
+	}
+	return format.Wrap(desc, max(1, CardInner(w)-menuKeyW(items)-1))
 }
 
 // Menu draws a list of choices as a focused w×h card, the selected one
@@ -37,13 +61,7 @@ func MenuLines(items []MenuItem, i int) int {
 // over the screen: see DESIGN.md.
 func Menu(title, info string, items []MenuItem, sel int, w, h int) string {
 	inner := CardInner(w)
-	keyW := 0
-	for _, it := range items {
-		keyW = max(keyW, layout.Width(it.Key))
-	}
-	if keyW > 0 {
-		keyW += 2
-	}
+	keyW := menuKeyW(items)
 	var lines []string
 	selTop, selBottom := 0, 0
 	for i, it := range items {
@@ -66,12 +84,12 @@ func Menu(title, info string, items []MenuItem, sel int, w, h int) string {
 			label = " " + label
 		}
 		lines = append(lines, key+layout.Fit(label, max(0, inner-keyW)))
-		desc, st := it.Desc, style.S.Muted
+		st := style.S.Muted
 		if it.Disabled != "" {
-			desc, st = it.Disabled, style.S.Faint
+			st = style.S.Faint
 		}
-		if desc != "" {
-			lines = append(lines, layout.Fit(layout.Fit("", keyW+1)+st.Render(desc), inner))
+		for _, d := range menuDesc(items, i, w) {
+			lines = append(lines, layout.Fit(layout.Fit("", keyW+1)+st.Render(d), inner))
 		}
 		if i == sel {
 			selBottom = len(lines)

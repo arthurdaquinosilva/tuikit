@@ -5,6 +5,18 @@ versions follow [Semantic Versioning](https://semver.org/); below v1, minor vers
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-30
+
+### Added
+- `Table.Width`: how wide a card the table needs to show every cell in full, for an app giving a short list only
+  the room it needs and its detail the rest. `widget.CardInnerPad`: what a card adds around its content.
+- DESIGN.md: give the width to what needs it, and wrap text meant to be read whole rather than cutting it.
+
+### Changed
+- A menu item's description (or why it is disabled) wraps below its label instead of being cut with `…`.
+  `MenuLines` takes the menu's width, to count the lines a description takes: a breaking change.
+- Help's key column widens to fit the longest keys (up to a third of a column), instead of cutting them at 12.
+
 ## [0.8.1] - 2026-12-16
 
 ### Fixed
